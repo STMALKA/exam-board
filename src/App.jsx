@@ -202,48 +202,6 @@ function generateExamPeriodDays() {
   return days;
 }
 
-const SAMPLE_DATA = {
-  '2026-12-15': {
-    specials: [{ id: 1, title: 'פתיחת תקופת מבחנים! 🚀', type: 'goal' }],
-    tasks: [
-      {
-        id: 101,
-        title: 'חומר 1 מערכות הפעלה',
-        details: 'לעבור על הרצאות 1-3: תהליכים (Processes), תהליכונים (Threads) ו-Context Switch. לפתור את תרגיל בית 1 מחדש.',
-        done: false,
-      },
-      {
-        id: 102,
-        title: 'סידור מחברות וסיכומים',
-        details: 'להדפיס דף נוסחאות באלגוריתמים ולארגן תיקייה מסודרת במחשב.',
-        done: true,
-      },
-    ],
-  },
-  '2026-12-22': {
-    specials: [{ id: 2, title: 'יום הולדת לחברה 🎂', type: 'bday' }],
-    tasks: [
-      {
-        id: 103,
-        title: 'תרגול תכנון דינמי',
-        details: 'לפתור 4 שאלות ממבחני עבר בנושא Knapsack ו-LIS.',
-        done: false,
-      },
-    ],
-  },
-  '2026-12-29': {
-    specials: [{ id: 3, title: 'מבחן במערכות הפעלה 🔥', type: 'exam' }],
-    tasks: [
-      {
-        id: 104,
-        title: 'המבחן בשעה 09:00',
-        details: 'בניין 604 כיתה 102. להביא תעודת סטודנט, עטים ומים!',
-        done: false,
-      },
-    ],
-  },
-};
-
 const DayDetailView = ({ day, dayData, onClose, onUpdateDay }) => {
   const [isEditMode, setIsEditMode] = useState(false);
 
@@ -494,9 +452,10 @@ export default function App() {
   const [viewMode, setViewMode] = useState('all'); // 'all' | 'week'
   const [selectedWeekIndex, setSelectedWeekIndex] = useState(0);
 
+  // מתחיל עם לוח ריק לחלוטין (ללא אירועים או משימות מובנים)
   const [schedule, setSchedule] = useState(() => {
     const saved = localStorage.getItem('examPlannerData_2027');
-    return saved ? JSON.parse(saved) : SAMPLE_DATA;
+    return saved ? JSON.parse(saved) : {};
   });
 
   const [selectedDay, setSelectedDay] = useState(null);
@@ -538,7 +497,6 @@ export default function App() {
     return now;
   }, [simulateDate]);
 
-  // מפתח תאריך של "היום" (YYYY-MM-DD)
   const todayKey = useMemo(() => {
     const y = todayObj.getFullYear();
     const m = String(todayObj.getMonth() + 1).padStart(2, '0');
@@ -546,7 +504,6 @@ export default function App() {
     return `${y}-${m}-${d}`;
   }, [todayObj]);
 
-  // הפעלת אפקט קונפטי אוטומטי כשנכנסים ביום שיש בו אירוע מיוחד (או בשינוי הדמיית "היום")
   useEffect(() => {
     const todayData = schedule[todayKey];
     if (todayData?.specials && todayData.specials.length > 0) {
@@ -601,7 +558,6 @@ export default function App() {
     <div className={`app-wrapper ${isCozy ? 'theme-cozy' : 'theme-brutal'}`}>
       {isCozy ? <ScrapbookDecorations /> : <BrutalDecorations />}
 
-      {/* חגיגת קונפטי מתפוצץ כשנכנסים ביום עם אירוע מיוחד */}
       {celebrationSpecials && (
         <CelebrationConfetti
           specials={celebrationSpecials}
