@@ -1,6 +1,36 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import './App.css';
 
+// הפעלת צליל נעים ונקי בעת סימון השלמת משימה (ללא צורך בקובצי אודיו חיצוניים)
+function playTaskDoneSound() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+
+    // שני תווים עולים עדינים ("דינג-דונג" שמח וקצר)
+    const notes = [523.25, 659.25]; // C5 -> E5
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + i * 0.08);
+
+      gain.gain.setValueAtTime(0.0001, now + i * 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.08 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.28);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + i * 0.08);
+      osc.stop(now + i * 0.08 + 0.3);
+    });
+  } catch (e) {
+    // במידה והדפדפן חוסם אודיו, מתעלמים בשקט
+  }
+}
+
 // רכיב חגיגת קונפטי מתפוצץ כשנכנסים ביום עם אירוע מיוחד
 const CelebrationConfetti = ({ specials, onFinish }) => {
   const pieces = useMemo(() => {
@@ -241,7 +271,16 @@ const DayDetailView = ({ day, dayData, onClose, onUpdateDay }) => {
   };
 
   const toggleTaskDone = (taskId) => {
-    const updatedTasks = tasks.map((t) => (t.id === taskId ? { ...t, done: !t.done } : t));
+    const updatedTasks = tasks.map((t) => {
+      if (t.id === taskId) {
+        const nextDone = !t.done;
+        if (nextDone) {
+          playTaskDoneSound();
+        }
+        return { ...t, done: nextDone };
+      }
+      return t;
+    });
     onUpdateDay(day.dateKey, { ...dayData, tasks: updatedTasks });
   };
 
