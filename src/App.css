@@ -1126,3 +1126,148 @@ html, body, #root {
   border-radius: 16px;
   border: 1px dashed #dcd6cc;
 }
+/* ================= פופ-אפ הסבר ראשוני ================= */
+.welcome-backdrop {
+  z-index: 2000;
+}
+
+.welcome-modal-box {
+  background: #ffffff;
+  color: #1f2937;
+  max-width: 540px;
+  width: 92%;
+  border-radius: 20px;
+  padding: 28px 26px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+  direction: rtl;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  animation: modalPopIn 0.25s ease-out;
+}
+
+@keyframes modalPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.welcome-header {
+  text-align: center;
+}
+
+.welcome-emoji {
+  font-size: 2.4rem;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.welcome-header h2 {
+  margin: 0;
+  font-size: 1.45rem;
+  color: #111827;
+}
+
+.welcome-subtitle {
+  margin: 6px 0 0;
+  font-size: 0.95rem;
+  color: #6b7280;
+}
+
+.welcome-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.welcome-step-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.welcome-step-icon {
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.welcome-step-card strong {
+  display: block;
+  font-size: 0.98rem;
+  color: #0f172a;
+  margin-bottom: 4px;
+}
+
+.welcome-step-card p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #334155;
+}
+
+.welcome-confirm-btn {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  background: #4f46e5;
+  color: #ffffff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.welcome-confirm-btn:hover {
+  background: #4338ca;
+  transform: translateY(-1px);
+}
+
+/* ================= תגית ופופ-אפ מידע כללי (ללא זיקוקים) ================= */
+.tag-info {
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+}
+
+.celebration-banner.info-only-banner {
+  border-color: #38bdf8;
+  box-shadow: 0 20px 50px rgba(3, 105, 161, 0.18);
+}
+
+.celebration-info-badge {
+  display: inline-block;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.info-banner-close-btn {
+  margin-top: 14px;
+  padding: 8px 22px;
+  border: none;
+  border-radius: 10px;
+  background: #0284c7;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.info-banner-close-btn:hover {
+  background: #0369a1;
+}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import './App.css';
 
 // הפעלת צליל נעים ונקי בעת סימון השלמת משימה (ללא צורך בקובצי אודיו חיצוניים)
@@ -9,7 +9,6 @@ function playTaskDoneSound() {
     const ctx = new AudioCtx();
     const now = ctx.currentTime;
 
-    // שני תווים עולים עדינים ("דינג-דונג" שמח וקצר)
     const notes = [523.25, 659.25]; // C5 -> E5
     notes.forEach((freq, i) => {
       const osc = ctx.createOscillator();
@@ -31,9 +30,61 @@ function playTaskDoneSound() {
   }
 }
 
-// רכיב חגיגת קונפטי מתפוצץ כשנכנסים ביום עם אירוע מיוחד
+// פופ-אפ הסבר ראשוני לגבי שמירה מקומית וייצוא/ייבוא
+const WelcomeModal = ({ onClose }) => (
+  <div className="modal-backdrop welcome-backdrop">
+    <div className="welcome-modal-box">
+      <div className="welcome-header">
+        <span className="welcome-emoji">👋</span>
+        <h2>ברוכים הבאים ללוח המבחנים תשפ"ז!</h2>
+        <p className="welcome-subtitle">חשוב לקרוא לפני שמתחילים — 20 שניות וזהו:</p>
+      </div>
+
+      <div className="welcome-steps-list">
+        <div className="welcome-step-card">
+          <div className="welcome-step-icon">💾</div>
+          <div>
+            <strong>איפה המידע נשמר?</strong>
+            <p>
+              כל המבחנים והמשימות שאתם מוסיפים נשמרים <strong>באופן פרטי ומקומי על המחשב והדפדפן שלכם בלבד</strong> (`localStorage`). אף אחד אחר לא רואה את הלוח שלכם, ואם תפתחו את האתר ממחשב אחר או מדפדפן אחר — הלוח ייפתח ריק.
+            </p>
+          </div>
+        </div>
+
+        <div className="welcome-step-card">
+          <div className="welcome-step-icon">📤</div>
+          <div>
+            <strong>רוצים להעביר את הלוח למחשב אחר או לשתף חברים?</strong>
+            <p>
+              לחצו בסרגל העליון על <strong>"📤 ייצוא גיבוי"</strong> — ירד לכם קובץ קטן למחשב (`exam-board-backup.json`). תוכלו לשלוח אותו לעצמכם או לחברים בוואטסאפ או במייל.
+            </p>
+          </div>
+        </div>
+
+        <div className="welcome-step-card">
+          <div className="welcome-step-icon">📥</div>
+          <div>
+            <strong>איך טוענים לוח קיים?</strong>
+            <p>
+              במחשב החדש, לחצו בסרגל העליון על <strong>"📥 ייבוא לוח"</strong>, בחרו את הקובץ שקיבלתם — וכל המבחנים והמשימות יופיעו אצלכם אוטומטית!
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <button onClick={onClose} className="welcome-confirm-btn">
+        קראתי והבנתי, בואו נתחיל! 🚀
+      </button>
+    </div>
+  </div>
+);
+
+// רכיב חגיגת קונפטי מתפוצץ כשנכנסים ביום עם אירוע מיוחד (ללא קונפטי למידע כללי)
 const CelebrationConfetti = ({ specials, onFinish }) => {
+  const hasFireworks = specials.some((sp) => sp.type !== 'info');
+
   const pieces = useMemo(() => {
+    if (!hasFireworks) return [];
     const colors = ['#4b6b58', '#d97706', '#e11d48', '#7c3aed', '#0284c7', '#16a34a', '#f59e0b'];
     return Array.from({ length: 85 }).map((_, i) => {
       const angle = (Math.PI * 2 * i) / 85 + (Math.random() - 0.5) * 0.35;
@@ -56,35 +107,44 @@ const CelebrationConfetti = ({ specials, onFinish }) => {
         dur: `${(2.8 + Math.random() * 1.4).toFixed(2)}s`,
       };
     });
-  }, []);
+  }, [hasFireworks]);
 
   return (
     <div className="celebration-overlay" onClick={onFinish}>
-      {pieces.map((p) => (
-        <span
-          key={p.id}
-          className="confetti-piece"
-          style={{
-            backgroundColor: p.color,
-            width: `${p.width}px`,
-            height: `${p.height}px`,
-            '--bx': p.bx,
-            '--by': p.by,
-            '--fx': p.fx,
-            '--fy': p.fy,
-            '--rot': p.rot,
-            '--dur': p.dur,
-          }}
-        />
-      ))}
+      {hasFireworks &&
+        pieces.map((p) => (
+          <span
+            key={p.id}
+            className="confetti-piece"
+            style={{
+              backgroundColor: p.color,
+              width: `${p.width}px`,
+              height: `${p.height}px`,
+              '--bx': p.bx,
+              '--by': p.by,
+              '--fx': p.fx,
+              '--fy': p.fy,
+              '--rot': p.rot,
+              '--dur': p.dur,
+            }}
+          />
+        ))}
 
-      <div className="celebration-banner" onClick={(e) => e.stopPropagation()}>
-        <span className="celebration-emoji">🎉</span>
+      <div
+        className={`celebration-banner ${!hasFireworks ? 'info-only-banner' : ''}`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <span className="celebration-emoji">{hasFireworks ? '🎉' : '📝'}</span>
         <div className="celebration-events-stack">
           {specials.map((sp) =>
             sp.type === 'exam' ? (
               <div key={sp.id}>
                 <div className="celebration-exam-badge">עברת את המבחן! 🎓</div>
+                <div className="celebration-main-title">{sp.title}</div>
+              </div>
+            ) : sp.type === 'info' ? (
+              <div key={sp.id}>
+                <div className="celebration-info-badge">הערה להיום</div>
                 <div className="celebration-main-title">{sp.title}</div>
               </div>
             ) : (
@@ -94,6 +154,11 @@ const CelebrationConfetti = ({ specials, onFinish }) => {
             )
           )}
         </div>
+        {!hasFireworks && (
+          <button onClick={onFinish} className="info-banner-close-btn">
+            סגירה
+          </button>
+        )}
       </div>
     </div>
   );
@@ -348,7 +413,7 @@ const DayDetailView = ({ day, dayData, onClose, onUpdateDay }) => {
 
         {(specials.length > 0 || isEditMode) && (
           <div className="specials-section">
-            <h3 className="section-heading">🌟 אירועים מיוחדים</h3>
+            <h3 className="section-heading">🌟 אירועים והערות ליום</h3>
 
             {specials.length > 0 && (
               <div className="active-specials-wrap">
@@ -371,12 +436,13 @@ const DayDetailView = ({ day, dayData, onClose, onUpdateDay }) => {
                   <option value="exam">🔥 מבחן</option>
                   <option value="bday">🎂 יום הולדת</option>
                   <option value="goal">⭐ יעד / אירוע מיוחד</option>
+                  <option value="info">📝 מידע כללי / הערה</option>
                 </select>
                 <input
                   type="text"
                   value={newSpecialTitle}
                   onChange={(e) => setNewSpecialTitle(e.target.value)}
-                  placeholder="שם המבחן / האירוע..."
+                  placeholder="שם המבחן / האירוע / ההערה..."
                   className="form-input"
                 />
                 <button type="submit" className="primary-action-btn">
@@ -490,6 +556,17 @@ export default function App() {
   const [theme, setTheme] = useState(() => localStorage.getItem('examTheme') || 'cozy');
   const [viewMode, setViewMode] = useState('all'); // 'all' | 'week'
   const [selectedWeekIndex, setSelectedWeekIndex] = useState(0);
+  const fileInputRef = useRef(null);
+
+  // פופ-אפ הסבר ראשוני (מופיע עד שלוחצים "קראתי והבנתי")
+  const [showWelcome, setShowWelcome] = useState(() => {
+    return localStorage.getItem('examBoardWelcomeRead') !== 'true';
+  });
+
+  const handleCloseWelcome = () => {
+    localStorage.setItem('examBoardWelcomeRead', 'true');
+    setShowWelcome(false);
+  };
 
   // מתחיל עם לוח ריק לחלוטין (ללא אירועים או משימות מובנים)
   const [schedule, setSchedule] = useState(() => {
@@ -508,6 +585,41 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('examPlannerData_2027', JSON.stringify(schedule));
   }, [schedule]);
+
+  // ייצוא כל הלוח לקובץ JSON
+  const handleExport = () => {
+    const dataStr = JSON.stringify(schedule, null, 2);
+    const blob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'exam-board-backup.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  // ייבוא לוח מקובץ JSON
+  const handleImport = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const parsed = JSON.parse(event.target.result);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          setSchedule(parsed);
+          alert('הלוח יובא בהצלחה! 🎉');
+        } else {
+          alert('הקובץ אינו בפורמט תקין של הלוח.');
+        }
+      } catch (err) {
+        alert('שגיאה בקריאת הקובץ. ודאי שבחרת קובץ גיבוי תקין (.json).');
+      } finally {
+        e.target.value = '';
+      }
+    };
+    reader.readAsText(file);
+  };
 
   const daysList = useMemo(() => generateExamPeriodDays(), []);
 
@@ -543,18 +655,25 @@ export default function App() {
     return `${y}-${m}-${d}`;
   }, [todayObj]);
 
+  // מסונכרן עם פופ-אפ ה-localStorage: יקפוץ רק אחרי שהמשתמש סגר את פופ-אפ ההסבר
   useEffect(() => {
+    if (showWelcome) {
+      setCelebrationSpecials(null);
+      return;
+    }
+
     const todayData = schedule[todayKey];
     if (todayData?.specials && todayData.specials.length > 0) {
       setCelebrationSpecials(todayData.specials);
+      const hasFireworks = todayData.specials.some((sp) => sp.type !== 'info');
       const timer = setTimeout(() => {
         setCelebrationSpecials(null);
-      }, 4500);
+      }, hasFireworks ? 4500 : 6000);
       return () => clearTimeout(timer);
     } else {
       setCelebrationSpecials(null);
     }
-  }, [todayKey]);
+  }, [todayKey, showWelcome]);
 
   const switchToWeekView = () => {
     const foundIdx = weeksList.findIndex((w) =>
@@ -597,7 +716,9 @@ export default function App() {
     <div className={`app-wrapper ${isCozy ? 'theme-cozy' : 'theme-brutal'}`}>
       {isCozy ? <ScrapbookDecorations /> : <BrutalDecorations />}
 
-      {celebrationSpecials && (
+      {showWelcome && <WelcomeModal onClose={handleCloseWelcome} />}
+
+      {!showWelcome && celebrationSpecials && (
         <CelebrationConfetti
           specials={celebrationSpecials}
           onFinish={() => setCelebrationSpecials(null)}
@@ -645,6 +766,34 @@ export default function App() {
               >
                 ⚡ פופ-ארט
               </button>
+            </div>
+
+            {/* כפתורי ייצוא, ייבוא ועזרה */}
+            <div className="segmented-control">
+              <button onClick={handleExport} className="seg-btn" title="הורדת קובץ גיבוי של הלוח">
+                📤 ייצוא גיבוי
+              </button>
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                className="seg-btn"
+                title="טעינת לוח מקובץ גיבוי"
+              >
+                📥 ייבוא לוח
+              </button>
+              <button
+                onClick={() => setShowWelcome(true)}
+                className="seg-btn"
+                title="איך זה עובד?"
+              >
+                ❓ עזרה
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".json,application/json"
+                onChange={handleImport}
+                style={{ display: 'none' }}
+              />
             </div>
 
             <div className="stats-pill">
